@@ -56,13 +56,15 @@ h1 {
 }
 .lead p { margin: 0 0 0.35rem; max-width: 62ch; color: var(--pale); font-size: 1.3125rem; line-height: 1.5; }
 
-.pick {
+.controls {
   display: flex;
   flex-wrap: wrap;
-  align-items: baseline;
-  gap: 0.5rem 0.4rem;
-  padding: 0 var(--edge) 0.9rem;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 1rem 2.5rem;
+  padding: 0 var(--edge) 1rem;
 }
+.pick { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0.5rem 0.4rem; }
 .pick span { color: var(--pale); margin-right: 0.5rem; }
 .pick button {
   font: inherit;
@@ -78,7 +80,15 @@ h1 {
 }
 .pick button:hover { text-decoration-thickness: 2px; }
 .pick button[aria-pressed="true"] { background: var(--mark); color: var(--ink); text-decoration: none; }
-.pick .own { margin-left: auto; border: 1px solid var(--pale); padding: 0.2rem 0.8rem; text-decoration: none; }
+.hint { margin: 0.7rem 0 0; max-width: 60ch; }
+/* The open document in other styles: its first page, as each style lays it
+   out, at one scale, so that a smaller page is a smaller sheet. */
+.looks { display: flex; align-items: flex-end; gap: 0.8rem; height: 7.5rem; }
+.looks button { padding: 0; border: 0; background: var(--paper); line-height: 0; cursor: pointer; }
+.looks button:hover { outline: 2px solid var(--pale); outline-offset: 2px; }
+.looks button[aria-pressed="true"] { outline: 4px solid var(--mark); outline-offset: 2px; }
+.looks img { display: block; height: 100%; }
+.pick .own { margin-left: 0.75rem; border: 1px solid var(--pale); padding: 0.2rem 0.8rem; text-decoration: none; }
 .pick .own:hover { background: var(--paper); border-color: var(--paper); color: var(--ink); }
 
 .live { display: block; height: min(46rem, 82vh); min-height: 30rem; }
@@ -115,6 +125,7 @@ h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 
   .lead { grid-template-columns: minmax(0, 1fr); }
   .lead p { font-size: 1.125rem; }
   .pick .own { margin-left: 0; }
+  .looks { height: 5.5rem; }
   .parts { grid-template-columns: minmax(0, 1fr); }
   .parts dt { padding-bottom: 0; }
   .parts dd { border-top: 0; padding-top: 0.2rem; }
@@ -139,6 +150,8 @@ h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 
     <p>A .pmd file is Markdown with its style, fonts and pictures in the same file. Any editor opens it. The rules that turn it into pages are part of the format, so it breaks into the same lines and pages on every machine.</p>
   </div>
 
+  <div class="controls">
+  <div>
   <div class="pick" role="group" aria-label="Choose a document">
     <span>Read a sample:</span>
     <button type="button" data-sample="article" aria-pressed="true">Article</button>
@@ -148,11 +161,15 @@ h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 
     <button type="button" class="own">Open a .pmd file</button>
     <input type="file" accept=".pmd,text/plain" hidden>
   </div>
+  <p class="hint" role="status"></p>
+  </div>
+  <div class="looks" role="group" aria-label="The same document in other styles" hidden></div>
+  </div>
 
   <pmd-view class="live" panes="source pages" editable src="samples/article.pmd"></pmd-view>
   <noscript><p class="after">The samples need JavaScript and WebAssembly to be laid out in your browser.</p></noscript>
 
-  <p class="after">The dark pane is the file as it is on disk. The white sheets are its pages, laid out in your browser by the reference implementation. Change the text and the pages follow. You can also drop a .pmd file on this page. It is read on your machine and sent nowhere.</p>
+  <p class="after">The dark pane is the file as it is on disk. The white sheets are its pages, laid out in your browser by the reference implementation. Change the text and the pages follow. Download .pmd gives you the file with your changes. You can also drop a .pmd file on this page. It is read on your machine and sent nowhere.</p>
 
   <div class="paper">
     <section aria-labelledby="parts">
@@ -199,6 +216,8 @@ h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 
 </footer>
 
 <script type="module">
+import { open } from './pmd.js';
+
 const view = document.querySelector('.live');
 const samples = [...document.querySelectorAll('[data-sample]')];
 const input = document.querySelector('input[type="file"]');
@@ -207,17 +226,114 @@ function press(current) {
   for (const button of samples) button.setAttribute('aria-pressed', String(button === current));
 }
 
-for (const button of samples) {
-  button.addEventListener('click', () => {
-    press(button);
-    view.setAttribute('src', `samples/${button.dataset.sample}.pmd`);
-  });
+// What to try in each sample.
+const hints = {
+  article: 'Try it: add a paragraph to the body, and the page numbers in the contents follow.',
+  report: 'Try it: change a heading, and find it again in the contents menu.',
+  invoice: 'Try it: change a quantity in the table. The file notices that its totals are off, and Recalculate puts them right.',
+  form: 'Try it: fill in the form on the page. Only the form section of the file changes.',
+  own: 'Change the text in the dark pane, and the pages follow.',
+};
+const hint = document.querySelector('.hint');
+
+function choose(button) {
+  press(button);
+  hint.textContent = hints[button.dataset.sample];
+  // Without the attribute, a sample that is chosen again is fetched again.
+  view.removeAttribute('src');
+  view.setAttribute('src', `samples/${button.dataset.sample}.pmd`);
 }
+for (const button of samples) button.addEventListener('click', () => choose(button));
+hint.textContent = hints.article;
+
+// The open document in other styles. Each is a few rules at the end of the
+// style section, where they win over the rules before them. The comment
+// after a rule finds it again.
+const looks = [
+  [],
+  ['@page { size: A5; margin: 14mm; }'],
+  ['body { font-size: 14pt; line-height: 1.6; }'],
+  ['@page { margin: 38mm; }', 'body { text-align: justify; text-indent: 1.5em; line-height: 1.9; }'],
+  ['h1, h2, h3 { color: #1b4f8f; }', 'h1 { border-bottom: 2pt solid #1b4f8f; }'],
+];
+const tried = ' /* tried on the page */';
+const plain = (text) => text.replaceAll(/^.*\/\* tried on the page \*\/\n/gm, '');
+
+/** The text with these rules at the end of its style section. */
+function dressed(text, rules) {
+  if (!rules.length) return text;
+  const added = rules.map((rule) => `${rule}${tried}\n`).join('');
+  const style = text.indexOf('\n%PMD:style\n');
+  // A text with no style section gets one after its body.
+  const after = /\n%PMD:(asset|layout|form|comments|signature|end)\b/.exec(text);
+  const end = style < 0 ? after?.index : text.indexOf('\n%PMD:', style + 1);
+  if (end === undefined || end < 0) return text;
+  const section = style < 0 ? '%PMD:style\n' : '';
+  return `${text.slice(0, end + 1)}${section}${added}${text.slice(end + 1)}`;
+}
+
+const strip = document.querySelector('.looks');
+const sheets = looks.map((rules) => {
+  const button = document.createElement('button');
+  button.type = 'button';
+  const said = rules.length ? rules.join(' ') : 'The style as the file has it';
+  button.setAttribute('aria-label', said);
+  button.title = said;
+  button.append(Object.assign(new Image(), { alt: '' }));
+  button.addEventListener('click', () => {
+    view.source = dressed(plain(view.source), rules);
+    view.reveal('style', { end: true });
+  });
+  strip.append(button);
+  return button;
+});
+
+let drawn;
+let drawing = 0;
+
+/** Lays the open document out in each style, and shows its first page. */
+async function draw() {
+  const text = plain(view.source);
+  if (text === drawn) return;
+  const turn = ++drawing;
+  const files = await Promise.all(looks.map((rules) => open(dressed(text, rules))));
+  // A text that is not valid keeps the sheets that it had.
+  if (turn !== drawing || !files.every((file) => file.info.valid)) return;
+  drawn = text;
+  const tallest = Math.max(...files.map((file) => file.info.height));
+  files.forEach((file, at) => {
+    const image = sheets[at].firstChild;
+    URL.revokeObjectURL(image.src);
+    image.src = URL.createObjectURL(new Blob([file.page(0)], { type: 'image/svg+xml' }));
+    sheets[at].style.height = `${(100 * file.info.height) / tallest}%`;
+  });
+  strip.hidden = false;
+}
+
+// The sheets say which rules the text holds, however they came or went.
+function worn() {
+  const text = view.source;
+  const now = looks.findLastIndex((rules) => rules.every((rule) => text.includes(`${rule}${tried}\n`)));
+  sheets.forEach((sheet, at) => sheet.setAttribute('aria-pressed', String(at === now)));
+}
+
+let waiting;
+view.addEventListener('pmd-open', () => {
+  strip.hidden = true;
+  drawn = undefined;
+  worn();
+  draw();
+});
+view.addEventListener('pmd-edit', () => {
+  worn();
+  clearTimeout(waiting);
+  waiting = setTimeout(draw, 400);
+});
 
 async function read(file) {
   if (!file) return;
   press(null);
-  // Without the attribute, a sample chosen later is fetched again.
+  hint.textContent = hints.own;
   view.removeAttribute('src');
   await customElements.whenDefined('pmd-view');
   view.load(await file.text(), file.name);
