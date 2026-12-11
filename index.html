@@ -1,0 +1,250 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Portable Markdown</title>
+<meta name="description" content="A document format that is one text file: Markdown you can read in any editor, with fixed pages that are the same on every machine.">
+<style>
+:root {
+  --field: #1b4f8f;
+  --ink: #0e2a4d;
+  --paper: #fff;
+  --pale: #c9daf0;
+  --mark: #ffe56b;
+  --serif: Charter, "Bitstream Charter", "Iowan Old Style", "Sitka Text", Cambria, Georgia, serif;
+  --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --edge: clamp(1rem, 4vw, 3.5rem);
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body {
+  margin: 0;
+  background: var(--field);
+  color: var(--paper);
+  font: 1.1875rem/1.6 var(--serif);
+}
+a { color: inherit; text-underline-offset: 0.18em; text-decoration-thickness: 1px; }
+a:hover { text-decoration-thickness: 2px; }
+:focus-visible { outline: 3px solid var(--mark); outline-offset: 3px; }
+
+.top {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0.25rem 2rem;
+  padding: 1.25rem var(--edge) 0;
+}
+.top strong { font-weight: 700; }
+.top nav { display: flex; gap: 1.5rem; }
+
+.lead {
+  display: grid;
+  grid-template-columns: minmax(0, 6fr) minmax(0, 5fr);
+  gap: 1.5rem clamp(2rem, 5vw, 5rem);
+  align-items: end;
+  padding: clamp(2rem, 4.5vw, 3.75rem) var(--edge) clamp(1.75rem, 3vw, 2.5rem);
+}
+h1 {
+  margin: 0;
+  max-width: 17ch;
+  font-size: clamp(2.5rem, 5vw, 4.25rem);
+  line-height: 1.04;
+  letter-spacing: -0.015em;
+  font-weight: 700;
+  text-wrap: balance;
+}
+.lead p { margin: 0 0 0.35rem; max-width: 62ch; color: var(--pale); font-size: 1.3125rem; line-height: 1.5; }
+
+.pick {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0.5rem 0.4rem;
+  padding: 0 var(--edge) 0.9rem;
+}
+.pick span { color: var(--pale); margin-right: 0.5rem; }
+.pick button {
+  font: inherit;
+  color: var(--paper);
+  background: none;
+  border: 0;
+  border-radius: 2px;
+  padding: 0.05rem 0.5rem;
+  cursor: pointer;
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 0.18em;
+}
+.pick button:hover { text-decoration-thickness: 2px; }
+.pick button[aria-pressed="true"] { background: var(--mark); color: var(--ink); text-decoration: none; }
+.pick .own { margin-left: auto; border: 1px solid var(--pale); padding: 0.2rem 0.8rem; text-decoration: none; }
+.pick .own:hover { background: var(--paper); border-color: var(--paper); color: var(--ink); }
+
+.live { display: block; height: min(46rem, 82vh); min-height: 30rem; }
+.live.over { outline: 4px dashed var(--mark); outline-offset: -4px; }
+.after { margin: 0; padding: 0.9rem var(--edge) 3rem; color: var(--pale); font-size: 1rem; max-width: 80ch; }
+
+.paper { background: var(--paper); color: var(--ink); padding: clamp(2.5rem, 6vw, 5rem) var(--edge); }
+.paper section + section { margin-top: clamp(3rem, 6vw, 5rem); }
+h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.15; letter-spacing: -0.01em; }
+.paper p { margin: 0 0 1rem; max-width: 66ch; }
+
+.parts { margin: 0; max-width: 62rem; display: grid; grid-template-columns: 11rem minmax(0, 1fr); }
+.parts dt, .parts dd { margin: 0; padding: 0.85rem 0; border-top: 1px solid var(--pale); }
+.parts dt { font-weight: 700; padding-right: 1.5rem; }
+.parts dd { max-width: 66ch; }
+.parts code, .paper p code { font: 0.85em var(--mono); }
+
+.embed { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); align-items: start; }
+.embed pre {
+  margin: 0 0 1.25rem;
+  padding: 1rem 1.15rem;
+  overflow: auto;
+  background: var(--ink);
+  color: #dce7f5;
+  font: 0.8125rem/1.6 var(--mono);
+}
+.embed pmd-view { height: 34rem; }
+
+.foot { padding: 2rem var(--edge) 2.5rem; color: var(--pale); font-size: 1rem; }
+.foot p { margin: 0; max-width: 70ch; }
+
+@media (max-width: 760px) {
+  body { font-size: 1.0625rem; }
+  .lead { grid-template-columns: minmax(0, 1fr); }
+  .lead p { font-size: 1.125rem; }
+  .pick .own { margin-left: 0; }
+  .parts { grid-template-columns: minmax(0, 1fr); }
+  .parts dt { padding-bottom: 0; }
+  .parts dd { border-top: 0; padding-top: 0.2rem; }
+  .embed { grid-template-columns: minmax(0, 1fr); }
+}
+</style>
+<script type="module" src="pmd-view.js"></script>
+</head>
+<body>
+
+<header class="top">
+  <strong>Portable Markdown</strong>
+  <nav aria-label="Project">
+    <a href="https://github.com/portable-markdown/spec">Specification</a>
+    <a href="https://github.com/portable-markdown/pmd-rs">Code</a>
+  </nav>
+</header>
+
+<main>
+  <div class="lead">
+    <h1>One text file that reads as text and prints as pages.</h1>
+    <p>A .pmd file is Markdown with its style, fonts and pictures in the same file. Any editor opens it. The rules that turn it into pages are part of the format, so it breaks into the same lines and pages on every machine.</p>
+  </div>
+
+  <div class="pick" role="group" aria-label="Choose a document">
+    <span>Read a sample:</span>
+    <button type="button" data-sample="article" aria-pressed="true">Article</button>
+    <button type="button" data-sample="report" aria-pressed="false">Report</button>
+    <button type="button" data-sample="invoice" aria-pressed="false">Invoice</button>
+    <button type="button" data-sample="form" aria-pressed="false">Form</button>
+    <button type="button" class="own">Open a .pmd file</button>
+    <input type="file" accept=".pmd,text/plain" hidden>
+  </div>
+
+  <pmd-view class="live" panes="source pages" src="samples/article.pmd"></pmd-view>
+  <noscript><p class="after">The samples need JavaScript and WebAssembly to be laid out in your browser.</p></noscript>
+
+  <p class="after">The dark pane is the file as it is on disk. The white sheets are its pages, laid out in your browser by the reference implementation. You can also drop a .pmd file on this page. It is read on your machine and sent nowhere.</p>
+
+  <div class="paper">
+    <section aria-labelledby="parts">
+      <h2 id="parts">What is in the file</h2>
+      <dl class="parts">
+        <dt>Text</dt>
+        <dd>The body is Markdown. A person reads it in any editor, and a program reads it with no extraction step and no OCR.</dd>
+        <dt>Style</dt>
+        <dd>A small subset of CSS says how the document looks: fonts, sizes, margins, running headers and page numbers.</dd>
+        <dt>Fonts and pictures</dt>
+        <dd>They are sections of the same file, as base64 or as text. Nothing comes from outside the file, so nothing can go missing.</dd>
+        <dt>Pages</dt>
+        <dd>Layout is specified down to the rounding of each division, in whole numbers. A file can record where every word is, and anyone can lay it out again and compare the result byte for byte.</dd>
+        <dt>Forms</dt>
+        <dd>Fields are written in the body. The answers are in a section of their own, one to a line, so filling in a form moves nothing on the pages.</dd>
+        <dt>Comments</dt>
+        <dd>Notes, replies and highlights are a layer over the document, in their own section. Adding one changes no line and no page.</dd>
+        <dt>PDF</dt>
+        <dd>The same pages can be written as a PDF, tagged for screen readers, with the outline, links, form fields and notes.</dd>
+        <dt>Signatures</dt>
+        <dd>A place for them is reserved in the file. How they work is not specified yet.</dd>
+      </dl>
+    </section>
+
+    <section aria-labelledby="embed">
+      <h2 id="embed">Put a document on your page</h2>
+      <div class="embed">
+        <div>
+          <pre><code>&lt;script type="module" src="pmd-view.js"&gt;&lt;/script&gt;
+
+&lt;pmd-view src="invoice.pmd"&gt;&lt;/pmd-view&gt;</code></pre>
+          <p>The element needs three files next to each other: <code>pmd-view.js</code>, <code>pmd.js</code> and <code>pmd.wasm</code>. They load nothing else.</p>
+          <p>Each page is drawn as a picture, so nothing in a document runs on your page. The text lies over the picture, so it can be selected, searched and read aloud, and links can be followed.</p>
+          <p>Add <code>panes="source pages"</code> to show the text of the file beside its pages.</p>
+        </div>
+        <pmd-view src="samples/invoice.pmd"></pmd-view>
+      </div>
+    </section>
+  </div>
+</main>
+
+<footer class="foot">
+  <p>Portable Markdown is a draft, at version 0.1, and it will change. The <a href="https://github.com/portable-markdown/spec">specification</a> and the <a href="https://github.com/portable-markdown/pmd-rs">reference implementation</a> are under the MIT licence.</p>
+</footer>
+
+<script type="module">
+const view = document.querySelector('.live');
+const samples = [...document.querySelectorAll('[data-sample]')];
+const input = document.querySelector('input[type="file"]');
+
+function press(current) {
+  for (const button of samples) button.setAttribute('aria-pressed', String(button === current));
+}
+
+for (const button of samples) {
+  button.addEventListener('click', () => {
+    press(button);
+    view.setAttribute('src', `samples/${button.dataset.sample}.pmd`);
+  });
+}
+
+async function read(file) {
+  if (!file) return;
+  press(null);
+  // Without the attribute, a sample chosen later is fetched again.
+  view.removeAttribute('src');
+  await customElements.whenDefined('pmd-view');
+  view.load(await file.text(), file.name);
+}
+
+document.querySelector('.own').addEventListener('click', () => input.click());
+input.addEventListener('change', () => {
+  read(input.files[0]);
+  input.value = '';
+});
+
+// A file can be dropped anywhere on the page.
+const files = (event) => [...(event.dataTransfer?.types ?? [])].includes('Files');
+addEventListener('dragover', (event) => {
+  if (!files(event)) return;
+  event.preventDefault();
+  view.classList.add('over');
+});
+addEventListener('dragleave', (event) => {
+  if (!event.relatedTarget) view.classList.remove('over');
+});
+addEventListener('drop', (event) => {
+  if (!files(event)) return;
+  event.preventDefault();
+  view.classList.remove('over');
+  read(event.dataTransfer.files[0]);
+});
+</script>
+</body>
+</html>

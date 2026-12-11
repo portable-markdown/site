@@ -1,0 +1,9 @@
+{
+  "name": "pmd-site",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "pmd-web/build.sh",
+    "serve": "bun serve.js"
+  }
+}
