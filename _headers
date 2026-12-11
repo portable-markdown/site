@@ -1,0 +1,3 @@
+# A PMD file is text. Said so, it is shown as text and sent compressed.
+/samples/*
+  Content-Type: text/plain; charset=utf-8

@@ -1,5 +1,5 @@
-// Puts the site in dist: the page, the viewer, the module, and the samples
-// that the page shows.
+// Puts the site in dist: the page, the viewer, the module, the samples that
+// the page shows, and the headers that Cloudflare sends with them.
 //
 //   bun run site
 
@@ -29,4 +29,6 @@ for (const [from, to] of copies) {
   await cp(from, to);
   bytes += Bun.file(to).size;
 }
+// Cloudflare reads this file and does not serve it.
+await cp(join(here, '_headers'), join(dist, '_headers'));
 console.log(`dist: ${copies.length} files, ${bytes} bytes, with the samples ${samples.join(', ')}`);
