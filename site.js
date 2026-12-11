@@ -1,5 +1,6 @@
 // Puts the site in dist: the page, the viewer, the module, the samples that
-// the page shows, and the headers that Cloudflare sends with them.
+// the page shows with the licence of their fonts, and the headers that
+// Cloudflare sends with them.
 //
 //   bun run site
 
@@ -23,6 +24,8 @@ const copies = [
   [join(here, 'index.html'), join(dist, 'index.html')],
   ...['pmd.js', 'pmd-view.js', 'pmd.wasm'].map((file) => [join(viewer, file), join(dist, file)]),
   ...samples.map((name) => [join(viewer, 'pmd-rs', 'spec', 'samples', `${name}.pmd`), join(dist, 'samples', `${name}.pmd`)]),
+  // The samples embed fonts, and the licence of the fonts goes with them.
+  [join(viewer, 'pmd-rs', 'spec', 'samples', 'OFL.txt'), join(dist, 'samples', 'OFL.txt')],
 ];
 let bytes = 0;
 for (const [from, to] of copies) {

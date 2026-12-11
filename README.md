@@ -26,7 +26,7 @@ bun run serve
 
 ## The site
 
-`bun run site` builds the module and puts the page, the viewer, the module and the samples that the page shows in `dist`, which is all that the site is. Cloudflare serves it from the files alone, and is connected to this repository: when `main` changes it runs `cloudflare.sh`, which fetches the submodules, installs Rust and runs `bun run site`, and then deploys the directory as `wrangler.jsonc` says. `_headers` says that a sample is text, so that Cloudflare sends it compressed.
+`bun run site` builds the module and puts the page, the viewer, the module, the samples that the page shows and the licence of the fonts in them in `dist`, which is all that the site is. Cloudflare serves it from the files alone, and is connected to this repository: when `main` changes it runs `cloudflare.sh`, which fetches the submodules, installs Rust and runs `bun run site`, and then deploys the directory as `wrangler.jsonc` says. `_headers` says that a sample is text, so that Cloudflare sends it compressed.
 
 A change to the viewer or to the implementation reaches the site when the `pmd-web` submodule is moved to it here.
 
