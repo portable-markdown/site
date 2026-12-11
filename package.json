@@ -5,6 +5,7 @@
   "scripts": {
     "build": "pmd-web/build.sh",
     "serve": "bun serve.js",
+    "site": "pmd-web/build.sh && bun site.js",
     "browsers": "bun browsers.js"
   }
 }

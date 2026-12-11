@@ -24,6 +24,12 @@ bun run serve
 
 `bun run browsers` goes through the page in Chrome, WebKit and Firefox, and fails if a check fails. It runs the checks of the viewer on this page, and then checks what the page adds: the document in other styles, and what each sample says to try. `bun run browsers webkit` runs one engine.
 
+## The site
+
+`bun run site` builds the module and puts the page, the viewer, the module and the samples that the page shows in `dist`, which is all that the site is. Cloudflare serves it from the files alone, and is connected to this repository: when `main` changes it runs `cloudflare.sh`, which fetches the submodules, installs Rust and runs `bun run site`, and then deploys the directory as `wrangler.jsonc` says.
+
+A change to the viewer or to the implementation reaches the site when the `pmd-web` submodule is moved to it here.
+
 ## Licence
 
 MIT. See [`LICENSE`](LICENSE).

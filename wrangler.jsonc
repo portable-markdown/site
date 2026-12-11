@@ -1,0 +1,8 @@
+// How Cloudflare serves the site: the files of dist, with no code of its
+// own, at portablemarkdown.com. `bun run site` makes the directory.
+{
+  "name": "portablemarkdown",
+  "compatibility_date": "2026-12-11",
+  "assets": { "directory": "./dist" },
+  "routes": [{ "pattern": "portablemarkdown.com", "custom_domain": true }]
+}
