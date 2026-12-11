@@ -22,6 +22,8 @@ bun run serve
 
 `bun run build` compiles the module of the viewer, which needs Rust. `bun run serve` serves the page with the viewer and the samples beside it, as the site has them, and prints its address.
 
+`bun run browsers` goes through the page in Chrome, WebKit and Firefox, and fails if a check fails. It runs the checks of the viewer on this page, and then checks what the page adds: the document in other styles, and what each sample says to try. `bun run browsers webkit` runs one engine.
+
 ## Licence
 
 MIT. See [`LICENSE`](LICENSE).
