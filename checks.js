@@ -49,7 +49,7 @@ export async function page() {
   await step('the document is shown in other styles', async () => {
     expect(!strip.hidden, 'the styles are hidden');
     const pictures = [...strip.querySelectorAll('img')];
-    same(pictures.length, 5, 'the number of styles');
+    same(pictures.length, 6, 'the number of styles');
     await Promise.all(pictures.map((picture) => picture.decode().catch(() => {})));
     expect(pictures.every((picture) => picture.naturalWidth > 0), 'a style is not drawn');
     const [plain, small] = pictures.map((picture) => picture.getBoundingClientRect().width);
@@ -64,6 +64,12 @@ export async function page() {
     expect(view.info.pages > 6, 'smaller pages are no more pages');
     same(looks[1].getAttribute('aria-pressed'), 'true', 'the state of the style chosen');
     expect(view.source.includes('/* tried on the page */'), 'the rules are not in the text');
+    looks[5].click();
+    await next('pmd-edit');
+    expect(view.source.includes('column-count: 2;'), 'the columns are not in the text');
+    expect(!view.source.includes('size: A5;'), 'the rules of the style before stay in the text');
+    same(view.info.pages, 5, 'the number of pages of the article in two columns');
+    same(looks[5].getAttribute('aria-pressed'), 'true', 'the state of the style in columns');
     looks[0].click();
     await next('pmd-edit');
     same(view.info.pages, 6, 'the number of pages as written');

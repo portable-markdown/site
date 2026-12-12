@@ -178,7 +178,7 @@ h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 
         <dt>Text</dt>
         <dd>The body is Markdown. A person reads it in any editor, and a program reads it with no extraction step and no OCR.</dd>
         <dt>Style</dt>
-        <dd>A small subset of CSS says how the document looks: fonts, sizes, margins, running headers and page numbers.</dd>
+        <dd>A small subset of CSS says how the document looks: fonts, sizes, margins, columns, running headers and page numbers.</dd>
         <dt>Fonts and pictures</dt>
         <dd>They are sections of the same file, as base64 or as text. Nothing comes from outside the file, so nothing can go missing.</dd>
         <dt>Pages</dt>
@@ -255,6 +255,7 @@ const looks = [
   ['body { font-size: 14pt; line-height: 1.6; }'],
   ['@page { margin: 38mm; }', 'body { text-align: justify; text-indent: 1.5em; line-height: 1.9; }'],
   ['h1, h2, h3 { color: #1b4f8f; }', 'h1 { border-bottom: 2pt solid #1b4f8f; }'],
+  ['body { column-count: 2; column-gap: 8mm; }', 'h1, h2, table { column-span: all; }'],
 ];
 const tried = ' /* tried on the page */';
 const plain = (text) => text.replaceAll(/^.*\/\* tried on the page \*\/\n/gm, '');
