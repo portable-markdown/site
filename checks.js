@@ -76,6 +76,38 @@ export async function page() {
     expect(!view.source.includes('/* tried on the page */'), 'the rules stay in the text');
   });
 
+  await step('each feature is shown on a piece of a page of its sample', async () => {
+    const pieces = [...document.querySelectorAll('.crop')];
+    expect(pieces.length > 0, 'there is no piece of a page');
+    document.querySelector('.parts').scrollIntoView();
+    const late = Date.now() + 10000;
+    while (pieces.some((piece) => piece.hidden) && Date.now() < late) await wait(200);
+    const missing = pieces.filter((piece) => piece.hidden).map((piece) => piece.dataset.at);
+    expect(!missing.length, `there is no piece of a page at ${missing.join(', ')}`);
+    const pictures = pieces.map((piece) => piece.querySelector('img'));
+    await Promise.all(pictures.map((picture) => picture.decode().catch(() => {})));
+    expect(pictures.every((picture) => picture.naturalWidth > 0), 'a piece of a page is not drawn');
+    for (const piece of pieces) expect(/^Page \w+ of the /.test(piece.textContent), `a piece says "${piece.textContent}"`);
+    scrollTo(0, 0);
+  });
+
+  await step('a piece of a page opens its sample at the text that makes it', async () => {
+    document.querySelector('.crop[data-at="fig-revenue"]').click();
+    await next('pmd-open');
+    same(view.info.title, 'Q3 2026 revenue report', 'the title of the document opened');
+    same(document.querySelector('[data-sample="report"]').getAttribute('aria-pressed'), 'true', 'the state of the report');
+    expect(document.querySelector('.hint').textContent.includes('SVG'), 'the hint says nothing of the drawing');
+    const pane = view.shadowRoot.querySelector('.text');
+    const head = [...pane.querySelectorAll('.head')].find((node) => node.textContent.startsWith('%PMD:asset revenue-chart'));
+    const off = head.getBoundingClientRect().top - pane.getBoundingClientRect().top;
+    expect(off >= 0 && off < pane.clientHeight, `the drawing is ${Math.round(off)} px down a pane ${pane.clientHeight} px high`);
+    document.querySelector('.crop[data-look="columns"]').click();
+    await next('pmd-edit');
+    same(view.info.title, 'A page that does not move', 'the title of the document in columns');
+    expect(view.source.includes('column-count: 2;'), 'the columns are not in the text');
+    same(strip.querySelectorAll('button')[5].getAttribute('aria-pressed'), 'true', 'the state of the style in columns');
+  });
+
   await step('no script failed', async () => {
     await wait(300);
     expect(errors.length === 0, errors.join('; '));

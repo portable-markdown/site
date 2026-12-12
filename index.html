@@ -106,6 +106,25 @@ h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 
 .parts dd { max-width: 66ch; }
 .parts code, .paper p code { font: 0.85em var(--mono); }
 
+/* A piece of a page of a sample, on the blue that the viewer has around its
+   pages. Picking it opens the sample in the viewer. */
+.crop {
+  display: block;
+  width: min(100%, 34rem);
+  margin: 0.9rem 0 0.2rem;
+  padding: 0.6rem 0.6rem 0.4rem;
+  border: 0;
+  background: var(--field);
+  color: var(--pale);
+  font: 0.875rem/1.4 var(--serif);
+  text-align: start;
+  cursor: pointer;
+}
+.crop[hidden] { display: none; }
+.crop img { display: block; width: 100%; height: auto; background: var(--paper); }
+.crop span { display: block; margin-top: 0.4rem; }
+.crop:hover span { color: var(--paper); text-decoration: underline; text-underline-offset: 0.18em; }
+
 .embed { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); align-items: start; }
 .embed pre {
   margin: 0 0 1.25rem;
@@ -186,18 +205,33 @@ if (typeof WebAssembly !== 'object') document.documentElement.classList.add('bar
 
   <div class="paper">
     <section aria-labelledby="parts">
-      <h2 id="parts">What is in the file</h2>
+      <h2 id="parts">What a document can hold</h2>
+      <p data-live>The pieces of pages below are laid out in your browser from the samples, as the viewer above lays them out. Pick one to open its sample there.</p>
       <dl class="parts">
         <dt>Text</dt>
-        <dd>The body is Markdown. A person reads it in any editor, and a program reads it with no extraction step and no OCR.</dd>
+        <dd>The body is Markdown, with attributes and directives for what Markdown has no syntax for, such as an id, a figure or a form field. A person reads it in any editor, and a program reads it with no extraction step and no OCR.</dd>
         <dt>Style</dt>
-        <dd>A small subset of CSS says how the document looks: fonts, sizes, margins, columns, running headers and page numbers.</dd>
-        <dt>Fonts and pictures</dt>
-        <dd>They are sections of the same file, as base64 or as text. Nothing comes from outside the file, so nothing can go missing.</dd>
+        <dd>A small subset of CSS: fonts, sizes, colours, margins, borders, padding, backgrounds, widths, columns, the size of the page, running headers, page numbers, and where pages break.
+          <button type="button" class="crop" data-of="report" data-at="Figures" data-tall="46" data-reveal="style" data-said="style" hidden><img alt=""><span></span></button></dd>
+        <dt>Fonts</dt>
+        <dd>The fonts are in the file, each as a section of its own, and the text is set in them and in nothing else. Nothing comes from outside the file, so nothing can go missing.</dd>
+        <dt>Pictures and drawings</dt>
+        <dd>PNG, JPEG and SVG, inside the file. An SVG drawing can be written as text, so a chart or a diagram is read and changed like the body. In a PDF exported from the file, a drawing made of shapes and paths in plain colours stays a drawing.
+          <button type="button" class="crop" data-of="report" data-at="fig-revenue" data-tall="138" data-reveal="asset revenue-chart image/svg+xml utf8" hidden><img alt=""><span></span></button></dd>
+        <dt>Tables</dt>
+        <dd>A column can say that it holds numbers or dates, and a cell can carry a formula, such as <code>is="qty * price"</code>. A checker confirms that each value is what its formula gives. Cells can be joined, a caption goes above or below, and header rows are repeated when a table goes on to another page. The style decides how a number is shown, such as 1.238,00, while the file keeps 1238.00.
+          <button type="button" class="crop" data-of="invoice" data-at="Order lines" data-tall="236" data-reveal="body" hidden><img alt=""><span></span></button></dd>
         <dt>Pages</dt>
+        <dd>The size of the page and its margins, running headers and footers with page numbers, page labels such as iv, and page references, such as <code>:page{of=why}</code>, which is how a table of contents gets its numbers. A heading stays with the paragraph after it, and a paragraph leaves no single line alone at the top or the foot of a page.
+          <button type="button" class="crop" data-of="article" data-at="Contents" data-tall="160" data-reveal="body" hidden><img alt=""><span></span></button></dd>
+        <dt>Columns</dt>
+        <dd>A block can be set in columns, balanced or filled one after another, with headings and tables that span them.
+          <button type="button" class="crop" data-of="article" data-look="columns" data-at="Why fixed layout" data-tall="210" data-reveal="style" data-said="columns" hidden><img alt=""><span></span></button></dd>
+        <dt>Layout</dt>
         <dd>Layout is specified down to the rounding of each division, in whole numbers. A file can record where every word is, and anyone can lay it out again and compare the result byte for byte.</dd>
         <dt>Forms</dt>
-        <dd>Fields are written in the body. The answers are in a section of their own, one to a line, so filling in a form moves nothing on the pages.</dd>
+        <dd>Fields are written in the body. The answers are in a section of their own, one to a line, so filling in a form moves nothing on the pages.
+          <button type="button" class="crop" data-of="form" data-at="About you" data-tall="330" data-reveal="form" hidden><img alt=""><span></span></button></dd>
         <dt>Comments</dt>
         <dd>Notes, replies and highlights are a layer over the document, in their own section. Adding one changes no line and no page.</dd>
         <dt>PDF</dt>
@@ -343,6 +377,80 @@ view.addEventListener('pmd-edit', () => {
   clearTimeout(waiting);
   waiting = setTimeout(draw, 400);
 });
+
+// The features further down are each shown on a piece of a page of a sample
+// that has them, laid out here as the viewer lays it out. A piece is found by
+// an id, a heading or a word of the sample, and it opens the sample in the
+// viewer, with the part of the text that makes it in view.
+const pieces = [...document.querySelectorAll('.crop')];
+const kinds = { columns: looks.find((rules) => rules.some((rule) => rule.includes('column-count'))) };
+const said = {
+  style: 'The style section gives the note at the foot of the first page its border, its padding and its background. Change them there, and the page follows.',
+  columns: 'The rules at the end of the style section set the text in two columns. Make it three there, and the pages follow.',
+};
+const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
+const fetched = new Map();
+const written = (name) => {
+  if (!fetched.has(name)) fetched.set(name, fetch(`samples/${name}.pmd`).then((answer) => answer.text()));
+  return fetched.get(name);
+};
+
+/** The page and the height in points where a piece starts. */
+function where(file, at) {
+  const { anchors, outline, pages } = file.info;
+  if (anchors[at]) return anchors[at];
+  const heading = outline.find(([, name]) => name === at);
+  if (heading) return heading.slice(2, 4);
+  for (let page = 0; page < pages; page++) {
+    const word = file.text(page).words.find((word) => word[4] === at);
+    if (word) return [page, word[2] - 1.5 * word[3]];
+  }
+  return null;
+}
+
+async function cut(piece) {
+  const { of, at, tall, look } = piece.dataset;
+  const file = await open(dressed(await written(of), kinds[look] ?? []));
+  const found = file.info.valid && where(file, at);
+  if (!found) return;
+  const [page, y] = found;
+  const { width, labels } = file.info;
+  // The piece is as wide as the text, and a little more.
+  const left = Math.max(0, Math.min(...file.text(page).words.map((word) => word[1])) - 18);
+  const box = [left, Math.max(0, y - 6), width - 2 * left, Number(tall)].map((n) => n.toFixed(3));
+  const svg = file.page(page).replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${box.join(' ')}" width="${box[2]}pt" height="${box[3]}pt"`);
+  const image = piece.querySelector('img');
+  image.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
+  const named = look ? `the ${of} in ${look}` : `the ${of}`;
+  piece.querySelector('span').textContent = `Page ${labels[page] ?? page + 1} of ${named}. Open it above.`;
+  piece.hidden = false;
+}
+
+/** Opens the sample of a piece in the viewer. */
+async function show(piece) {
+  const { of, look, reveal } = piece.dataset;
+  const button = samples.find((sample) => sample.dataset.sample === of);
+  const opened = new Promise((resolve) => view.addEventListener('pmd-open', resolve, { once: true }));
+  choose(button);
+  hint.textContent = said[piece.dataset.said] ?? hints[of];
+  button.focus({ preventScroll: true });
+  document.querySelector('.controls').scrollIntoView({ behavior: calm ? 'auto' : 'smooth', block: 'start' });
+  await opened;
+  if (look) view.source = dressed(plain(view.source), kinds[look]);
+  view.reveal(reveal, { end: Boolean(look) });
+}
+
+for (const piece of pieces) piece.addEventListener('click', () => show(piece));
+// The pieces are laid out when they come near.
+const near = new IntersectionObserver(
+  (entries) => {
+    if (!entries.some((entry) => entry.isIntersecting)) return;
+    near.disconnect();
+    for (const piece of pieces) cut(piece).catch(() => {});
+  },
+  { rootMargin: '100% 0px' },
+);
+if (typeof WebAssembly === 'object') near.observe(document.querySelector('.parts'));
 
 async function read(file) {
   if (!file) return;
