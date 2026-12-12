@@ -3,8 +3,8 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Portable Markdown</title>
-<meta name="description" content="A document format that is one text file: Markdown you can read in any editor, with fixed pages that are the same on every machine.">
+<title>Portable Markdown (PMD) – Markdown with a fixed page layout</title>
+<meta name="description" content="Portable Markdown keeps text, styles, fonts and images in one editable .pmd file. Try the samples, open your own file or export a PDF in your browser.">
 <style>
 :root {
   --field: #1b4f8f;
@@ -54,7 +54,7 @@ h1 {
   font-weight: 700;
   text-wrap: balance;
 }
-.lead p { margin: 0 0 0.35rem; max-width: 62ch; color: var(--pale); font-size: 1.3125rem; line-height: 1.5; }
+.lead p { margin: 0 0 0.35rem; max-width: 62ch; color: var(--pale); font-size: 1.3125rem; line-height: 1.5; text-wrap: pretty; }
 
 .controls {
   display: flex;
@@ -80,10 +80,11 @@ h1 {
 }
 .pick button:hover { text-decoration-thickness: 2px; }
 .pick button[aria-pressed="true"] { background: var(--mark); color: var(--ink); text-decoration: none; }
-.hint { margin: 0.7rem 0 0; max-width: 60ch; }
+.hint { margin: 0.7rem 0 0; max-width: 52ch; text-wrap: pretty; }
 /* The open document in other styles: its first page, as each style lays it
    out, at one scale, so that a smaller page is a smaller sheet. */
 .looks { display: flex; align-items: flex-end; gap: 0.8rem; height: 7.5rem; }
+.looks[hidden] { display: none; }
 .looks button { padding: 0; border: 0; background: var(--paper); line-height: 0; cursor: pointer; }
 .looks button:hover { outline: 2px solid var(--pale); outline-offset: 2px; }
 .looks button[aria-pressed="true"] { outline: 4px solid var(--mark); outline-offset: 2px; }
@@ -97,14 +98,14 @@ h1 {
 
 .paper { background: var(--paper); color: var(--ink); padding: clamp(2.5rem, 6vw, 5rem) var(--edge); }
 .paper section + section { margin-top: clamp(3rem, 6vw, 5rem); }
-h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.15; letter-spacing: -0.01em; }
+h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 1.15; letter-spacing: -0.01em; text-wrap: balance; }
 .paper p { margin: 0 0 1rem; max-width: 66ch; }
 
 .parts { margin: 0; max-width: 62rem; display: grid; grid-template-columns: 11rem minmax(0, 1fr); }
 .parts dt, .parts dd { margin: 0; padding: 0.85rem 0; border-top: 1px solid var(--pale); }
 .parts dt { font-weight: 700; padding-right: 1.5rem; }
 .parts dd { max-width: 66ch; }
-.parts code, .paper p code { font: 0.85em var(--mono); }
+.parts code, .paper p code { font: 0.85em var(--mono); white-space: nowrap; }
 
 /* A piece of a page of a sample, on the blue that the viewer has around its
    pages. Picking it opens the sample in the viewer. */
@@ -168,12 +169,18 @@ h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 
 .foot { padding: 2rem var(--edge) 2.5rem; color: var(--pale); font-size: 1rem; }
 .foot p { margin: 0; max-width: 70ch; }
 
+@media (min-width: 761px) and (max-width: 1100px) {
+  .lead { align-items: center; }
+}
 @media (max-width: 760px) {
   body { font-size: 1.0625rem; }
+  .top { column-gap: 0.75rem; }
+  .top nav { gap: 0.75rem; font-size: 0.9375rem; }
   .lead { grid-template-columns: minmax(0, 1fr); }
   .lead p { font-size: 1.125rem; }
+  .pick button { padding-inline: 0.35rem; }
   .pick .own { margin-left: 0; }
-  .looks { height: 5.5rem; }
+  .looks { gap: 0.6rem; height: min(5.5rem, 18vw); }
   .parts { grid-template-columns: minmax(0, 1fr); }
   .parts dt { padding-bottom: 0; }
   .parts dd { border-top: 0; padding-top: 0.2rem; }
@@ -203,20 +210,20 @@ if (typeof WebAssembly !== 'object') document.documentElement.classList.add('bar
   <strong>Portable Markdown</strong>
   <nav aria-label="Project">
     <a href="https://github.com/portable-markdown/spec">Specification</a>
-    <a href="https://github.com/portable-markdown/pmd-rs">Code</a>
+    <a href="https://github.com/portable-markdown/pmd-rs">Source code</a>
   </nav>
 </header>
 
 <main>
   <div class="lead">
-    <h1>One text file that reads as text and prints as pages.</h1>
-    <p>A .pmd file is Markdown with its style, fonts and pictures in the same file. Any editor opens it. The rules that turn it into pages are part of the format, so it breaks into the same lines and pages on every machine.</p>
+    <h1>Markdown with a fixed page layout.</h1>
+    <p>Portable Markdown (PMD) is a document format you can edit as plain text. A single .pmd file holds the text, styles, fonts and images so PMD viewers can reproduce the same line and page breaks.</p>
   </div>
 
   <div class="controls" data-live>
   <div>
-  <div class="pick" role="group" aria-label="Choose a document">
-    <span>Read a sample:</span>
+  <div class="pick" role="group" aria-label="Open a document">
+    <span>Samples</span>
     <button type="button" data-sample="article" aria-pressed="true">Article</button>
     <button type="button" data-sample="report" aria-pressed="false">Report</button>
     <button type="button" data-sample="invoice" aria-pressed="false">Invoice</button>
@@ -226,112 +233,124 @@ if (typeof WebAssembly !== 'object') document.documentElement.classList.add('bar
   </div>
   <p class="hint" role="status"></p>
   </div>
-  <div class="looks" role="group" aria-label="The same document in other styles" hidden></div>
+  <div class="looks" role="group" aria-label="Choose a page style" hidden></div>
   </div>
 
-  <pmd-view class="live" panes="source pages" editable src="samples/article.pmd"></pmd-view>
-  <p class="after" data-bare>The pages cannot be laid out in this browser, which needs JavaScript and WebAssembly for it. The files are text all the same: read the <a href="samples/article.pmd">article</a>, the <a href="samples/report.pmd">report</a>, the <a href="samples/invoice.pmd">invoice</a> or the <a href="samples/form.pmd">form</a> as it is on disk.</p>
+  <pmd-view class="live" panes="source pages" editable src="samples/article.pmd" data-live></pmd-view>
+  <p class="after" data-bare>The interactive viewer requires JavaScript and WebAssembly. You can still read the <a href="samples/article.pmd">article</a>, <a href="samples/report.pmd">report</a>, <a href="samples/invoice.pmd">invoice</a> or <a href="samples/form.pmd">form</a> as plain text.</p>
 
-  <p class="after" data-live>The dark pane is the file as it is on disk. The white sheets are its pages, laid out in your browser by the reference implementation. Change the text and the pages follow. Download .pmd gives you the file with your changes. You can also drop a .pmd file on this page. It is read on your machine and sent nowhere.</p>
+  <p class="after" data-live>Edit the text in <strong>Source</strong> or choose a thumbnail to try a style. Preview your changes in <strong>Pages</strong> and select <strong>Download .pmd</strong> to save them before switching documents. Drop your own .pmd file anywhere on this page to open it. Your file stays in your browser.</p>
 
   <div class="paper">
     <section aria-labelledby="parts">
-      <h2 id="parts">What a document can hold</h2>
-      <p data-live>The pieces of pages below are laid out in your browser from the samples, as the viewer above lays them out. Pick one to open its sample there.</p>
+      <h2 id="parts">Inside a .pmd file</h2>
+      <p>The <a href="https://github.com/portable-markdown/spec/blob/main/SPEC.md">PMD 0.1 draft</a> defines the file structure and Markdown syntax. The <a href="https://github.com/portable-markdown/spec/blob/main/LAYOUT.md">layout proposal for 0.2</a> specifies how to style the document and position its contents on the page. This viewer applies the proposed rules to left-to-right text.</p>
+      <p data-live>Select any example below to open its source in the viewer.</p>
       <dl class="parts">
-        <dt>Text</dt>
-        <dd>The body is Markdown, with attributes and directives for what Markdown has no syntax for, such as an id, a figure or a form field. A person reads it in any editor, and a program reads it with no extraction step and no OCR.</dd>
-        <dt>Style</dt>
-        <dd>A small subset of CSS: fonts, sizes, colours, margins, borders, padding, backgrounds, widths, columns, the size of the page, running headers, page numbers, and where pages break.
-          <button type="button" class="crop" data-of="report" data-at="Figures" data-tall="46" data-reveal="style" data-said="style" hidden><img alt=""><span></span></button></dd>
+        <dt>File structure</dt>
+        <dd>Each UTF-8 text file starts with <code>%PMD-0.1</code> and ends with <code>%PMD:end</code>. The <code>%PMD:meta</code> and <code>%PMD:body</code> sections are required. All other sections are optional and follow the body.</dd>
+        <dt>Metadata</dt>
+        <dd>The metadata section can include a title, authors, a date, a language, a subject and keywords. Each entry takes one line, as in <code>lang: en</code>.</dd>
+        <dt>Body</dt>
+        <dd>The body uses a strict subset of CommonMark, a specification for Markdown. PMD adds tables, attributes and directives so you can give a heading an ID, group an image with its caption or add a form field.</dd>
+        <dt>Styles</dt>
+        <dd>A subset of CSS controls typography, colours, spacing and page breaks. In the report, a single rule gives the note its green border and shaded background.
+          <button type="button" class="crop" data-of="report" data-at="Figures" data-tall="46" data-reveal="style" data-said="style" hidden><img alt=""><span>View the note’s style rules</span></button></dd>
         <dt>Fonts</dt>
-        <dd>The fonts are in the file, each as a section of its own, and the text is set in them and in nothing else. Nothing comes from outside the file, so nothing can go missing.</dd>
-        <dt>Pictures and drawings</dt>
-        <dd>PNG, JPEG and SVG, inside the file. An SVG drawing can be written as text, so a chart or a diagram is read and changed like the body. In a PDF exported from the file, a drawing made of shapes and paths in plain colours stays a drawing.
-          <button type="button" class="crop" data-of="report" data-at="fig-revenue" data-tall="138" data-reveal="asset revenue-chart image/svg+xml utf8" hidden><img alt=""><span></span></button></dd>
+        <dd>The file embeds each font it uses. Readers can see the same typefaces and line breaks without installing the fonts on their devices.</dd>
+        <dt>Images</dt>
+        <dd>PMD embeds PNG, JPEG and SVG images. The report stores its chart as SVG text, so you can edit each bar directly in the file. The PDF exporter preserves simple shapes and paths with solid colours as vector graphics.
+          <button type="button" class="crop" data-of="report" data-at="fig-revenue" data-tall="138" data-reveal="asset revenue-chart image/svg+xml utf8" hidden><img alt=""><span>View the chart’s SVG source</span></button></dd>
         <dt>Tables</dt>
-        <dd>A column can say that it holds numbers or dates, and a cell can carry a formula, such as <code>is="qty * price"</code>. A checker confirms that each value is what its formula gives. Cells can be joined, a caption goes above or below, and header rows are repeated when a table goes on to another page. The style decides how a number is shown, such as 1.238,00, while the file keeps 1238.00.
-          <button type="button" class="crop" data-of="invoice" data-at="Order lines" data-tall="236" data-reveal="body" hidden><img alt=""><span></span></button></dd>
+        <dd>Columns can hold text, numbers or dates. Tables support merged cells, captions and header rows that repeat across pages. In the invoice, the style displays <code>1238.00</code> as <code>1.238,00</code> without changing the stored value.</dd>
+        <dt>Formulas</dt>
+        <dd>Formulas on rows and columns let software check the values in a table. In the invoice, <code>is="qty * price"</code> checks each line total in the Net column. Change a quantity and the viewer offers to recalculate the totals.
+          <button type="button" class="crop" data-of="invoice" data-at="Order lines" data-tall="236" data-reveal="body" hidden><img alt=""><span>View the table formulas</span></button></dd>
         <dt>Pages</dt>
-        <dd>The size of the page and its margins, running headers and footers with page numbers, page labels such as iv, and page references, such as <code>:page{of=why}</code>, which is how a table of contents gets its numbers. A heading stays with the paragraph after it, and a paragraph leaves no single line alone at the top or the foot of a page.
-          <button type="button" class="crop" data-of="article" data-at="Contents" data-tall="160" data-reveal="body" hidden><img alt=""><span></span></button></dd>
+        <dd>You can set the page size, margins, running headers, footers and numbering. In the article’s table of contents, <code>:page{of=why}</code> gives the page number of “Why fixed layout”. If the section moves, the number updates automatically.
+          <button type="button" class="crop" data-of="article" data-at="Contents" data-tall="160" data-reveal="body" hidden><img alt=""><span>View the page references</span></button></dd>
         <dt>Columns</dt>
-        <dd>A block can be set in columns, balanced or filled one after another, with headings and tables that span them.
-          <button type="button" class="crop" data-of="article" data-look="columns" data-at="Why fixed layout" data-tall="250" data-reveal="style" data-said="columns" hidden><img alt=""><span></span></button></dd>
-        <dt>Layout</dt>
-        <dd>Layout is specified down to the rounding of each division, in whole numbers. A file can record where every word is, and anyone can lay it out again and compare the result byte for byte.</dd>
+        <dd>You can balance text across columns or fill one column at a time. Headings and tables can span all columns.
+          <button type="button" class="crop" data-of="article" data-look="columns" data-at="Why fixed layout" data-tall="250" data-reveal="style" data-said="columns" hidden><img alt=""><span>View the two-column style</span></button></dd>
+        <dt>Recorded layout</dt>
+        <dd>PMD measures positions in thousandths of a point and specifies how to round each calculation. The optional <code>%PMD:layout</code> section records the layout version and the position of every word, image and box. A viewer can display those pages directly.</dd>
         <dt>Forms</dt>
-        <dd>Fields are written in the body. The answers are in a section of their own, one to a line, so filling in a form moves nothing on the pages.
-          <button type="button" class="crop" data-of="form" data-at="About you" data-tall="288" data-reveal="form" hidden><img alt=""><span></span></button></dd>
+        <dd>The body defines text fields, checkboxes and groups of options. The <code>%PMD:form</code> section stores each answer on its own line. Filling in a field leaves the surrounding text in place.
+          <button type="button" class="crop" data-of="form" data-at="About you" data-tall="288" data-reveal="form" hidden><img alt=""><span>View the saved answers</span></button></dd>
         <dt>Comments</dt>
-        <dd>Notes, replies and highlights are a layer over the document, in their own section. Adding one changes no line and no page.</dd>
+        <dd>The <code>%PMD:comments</code> section stores notes, replies and highlights. A note can refer to the whole document or to a specific passage without shifting the text on the page.</dd>
         <dt>Signatures</dt>
-        <dd>A place for them is reserved in the file. How they work is not specified yet.</dd>
+        <dd>PMD 0.1 reserves a section for signatures. The draft leaves signing and verification for a future version.</dd>
       </dl>
     </section>
 
     <section aria-labelledby="reads">
-      <h2 id="reads">What a program reads</h2>
-      <p>The body is the document in the order it is read: its headings with their levels, its lists and tables, the description of each picture, its form fields and its links. A screen reader, a search index or a program that fills in forms takes them from there.</p>
-      <p data-live>Here is the document open above, as a program reads it from the body alone. Change its text, and this follows.</p>
-      <div class="reads" role="region" aria-label="The document open above, as a program reads it" tabindex="0" data-live></div>
-      <p>The layout ties each word, picture, form field and link on a page to the part of the body it comes from, and marks where a passage in another language starts and ends. A PDF exported from the file is tagged from the body, in the same order and with the language of each passage, and its page numbers and running headers are marked as not being part of the text.</p>
-      <p>In the viewer, the text over each page can be selected, searched and read aloud, links can be reached with the keyboard, and form fields are real controls.</p>
+      <h2 id="reads">How software reads PMD</h2>
+      <p>The body preserves headings, paragraphs, lists and tables in reading order. Accounting software, for example, can read quantities and prices directly from the invoice table without analysing the page layout.</p>
+      <p data-live>This summary shows the open document’s structure, including any form answers and comments. It updates as you edit the source.</p>
+      <div class="reads" role="region" aria-label="Document structure" tabindex="0" data-live></div>
+      <p>The layout connects each word, image, link and field to its source in the body. The PDF exporter uses these connections to tag the document with its reading order, image descriptions and language changes. It marks running headers and page numbers so screen readers can skip them.</p>
+      <p data-live>In the viewer, you can select and search text, use the keyboard to follow links and fill in forms directly on the page.</p>
     </section>
 
-    <section aria-labelledby="out">
-      <h2 id="out">PDF, SVG and JSON</h2>
-      <p data-live>The document open above can be exported in three forms, made in your browser from the file, which stays the source:</p>
-      <p class="outs" data-live>
-        <button type="button" data-out="pdf">A tagged PDF</button>
-        <button type="button" data-out="svg">Its first page as SVG</button>
-        <button type="button" data-out="json">Its structure as JSON</button>
+    <section aria-labelledby="out" data-live>
+      <h2 id="out">Export the open document</h2>
+      <p>Download a tagged PDF for sharing or printing, an SVG of the first page or the document structure as JSON. Your browser creates each file locally.</p>
+      <p class="outs">
+        <button type="button" data-out="pdf">Download PDF</button>
+        <button type="button" data-out="svg">Download first page as SVG</button>
+        <button type="button" data-out="json">Download JSON</button>
       </p>
-      <p>The reference implementation is a command, <code>pmd</code>, written in Rust, which checks a file and exports it as a PDF, as SVG pages or as JSON. It has no release yet, so it is built from its repository:</p>
+    </section>
+
+    <section aria-labelledby="cli">
+      <h2 id="cli">Use PMD from the command line</h2>
+      <p>The <a href="https://github.com/portable-markdown/pmd-rs">Rust reference implementation</a> includes the <code>pmd</code> command. With Git and Rust installed, run these commands to check the sample report, create a PDF, save each page as an SVG and print the document structure as JSON.</p>
       <pre><code>git clone --recurse-submodules https://github.com/portable-markdown/pmd-rs
 cd pmd-rs
 cargo run --release -p pmd-cli -- check spec/samples/report.pmd
 cargo run --release -p pmd-cli -- pdf spec/samples/report.pmd report.pdf
 cargo run --release -p pmd-cli -- svg spec/samples/report.pmd pages
 cargo run --release -p pmd-cli -- json spec/samples/report.pmd</code></pre>
-      <p>It also works the formulas of the tables out again (<code>recalc</code>), fills in form fields (<code>fill</code>), and writes the layout into the file (<code>record</code>).</p>
+      <p>Use <code>compile</code> to convert Markdown to PMD, <code>recalc</code> to update table totals, <code>fill</code> to complete forms and <code>record</code> to save the page layout in the file.</p>
+      <p>If a file includes a recorded layout, the viewer displays it as supplied. Run <code>pmd check</code> to recalculate the layout from the source and verify that the two match byte for byte.</p>
     </section>
 
     <section aria-labelledby="embed">
-      <h2 id="embed">Put a document on your page</h2>
+      <h2 id="embed">Embed the viewer on your site</h2>
       <div class="embed">
         <div>
+          <p>Build the <a href="https://github.com/portable-markdown/pmd-web">web viewer</a> and serve <code>pmd-view.js</code>, <code>pmd.js</code> and <code>pmd.wasm</code> from the same directory. Add the following HTML to your page and replace <code>invoice.pmd</code> with the path to your document.</p>
           <pre><code>&lt;script type="module" src="pmd-view.js"&gt;&lt;/script&gt;
 
 &lt;pmd-view src="invoice.pmd"&gt;&lt;/pmd-view&gt;</code></pre>
-          <p>The element needs three files next to each other: <code>pmd-view.js</code>, <code>pmd.js</code> and <code>pmd.wasm</code>. They load nothing else.</p>
-          <p>Each page is drawn as a picture, so nothing in a document runs on your page. The text lies over the picture, so it can be selected, searched and read aloud, and links can be followed.</p>
-          <p>Add <code>panes="source pages"</code> to show the text of the file beside its pages, and <code>editable</code> to let a reader change it.</p>
+          <p>The viewer renders each page as an SVG image with a text layer for selection, search and read-aloud tools.</p>
+          <p>Add <code>panes="source pages"</code> to <code>&lt;pmd-view&gt;</code> to show the source and the preview together. Add <code>editable</code> to let readers edit the source.</p>
         </div>
         <pmd-view src="samples/invoice.pmd"></pmd-view>
       </div>
     </section>
 
     <section aria-labelledby="near">
-      <h2 id="near">Next to other formats</h2>
+      <h2 id="near">How PMD relates to other formats</h2>
       <dl class="parts">
         <dt>PDF</dt>
-        <dd>The page that every device already opens, and the file that a print shop asks for. A PMD file can be exported as a tagged PDF whenever one is needed.</dd>
+        <dd>Keep the .pmd file for editing and export a PDF to send to a print shop or a reader without a PMD viewer.</dd>
         <dt>Markdown</dt>
-        <dd>The plainest way to write text with headings, lists and links. The body of a PMD file is written in it.</dd>
+        <dd>PMD uses familiar Markdown syntax for headings, lists and links. The <code>pmd compile</code> command converts existing Markdown files and embeds local images.</dd>
         <dt>CSS</dt>
-        <dd>How the web says what a document looks like. The style of a PMD file is a small part of it.</dd>
+        <dd>PMD accepts a defined subset of CSS. The layout engine reports an error for unsupported properties so you know which rules need to change.</dd>
         <dt>HTML</dt>
-        <dd>Text that reflows to fit the screen it is read on.</dd>
+        <dd>Use HTML when text should reflow to fit the screen. Use PMD when a reference like “page 3, line 12” needs to point to the same words for every reader.</dd>
         <dt>Typst and LaTeX</dt>
-        <dd>Typesetting of the highest quality, with mathematics, bibliographies and layouts written as programs. For a book or a thesis, they are the tools to reach for.</dd>
+        <dd>Typst and LaTeX support mathematical typesetting and bibliographies. PMD 0.1 treats mathematical notation such as <code>$x^2$</code> as plain text.</dd>
       </dl>
     </section>
   </div>
 </main>
 
 <footer class="foot">
-  <p>Portable Markdown is a draft, at version 0.1, and it will change. The <a href="https://github.com/portable-markdown/spec">specification</a> and the <a href="https://github.com/portable-markdown/pmd-rs">reference implementation</a> are under the MIT licence. The samples embed Noto Serif and Noto Sans Mono, which are under the <a href="samples/OFL.txt">SIL Open Font License</a>.</p>
+  <p>Portable Markdown is a draft and may change before version 1.0. The <a href="https://github.com/portable-markdown/spec">specification</a> and <a href="https://github.com/portable-markdown/pmd-rs">reference implementation</a> use the MIT licence. The samples include Noto Serif and Noto Sans Mono under the <a href="samples/OFL.txt">SIL Open Font License</a>.</p>
 </footer>
 
 <script type="module">
@@ -347,11 +366,11 @@ function press(current) {
 
 // What to try in each sample.
 const hints = {
-  article: 'Try it: add a paragraph to the body, and the page numbers in the contents follow.',
-  report: 'Try it: the chart is an SVG drawing, written as text in the file after the style. Change the height of a bar there, and the page follows.',
-  invoice: 'Try it: change a quantity in the table. The file notices that its totals are off, and Recalculate puts them right.',
-  form: 'Try it: fill in the form on the page. Only the form section of the file changes.',
-  own: 'Change the text in the dark pane, and the pages follow.',
+  article: 'In Source, add a paragraph below the title to move the table of contents down the page.',
+  report: 'Find the revenue-chart SVG below the style rules in Source. Change the first bar’s fill colour to #1b4f8f.',
+  invoice: 'In Source, change the toner quantity from 20 to 25. Select Recalculate to update the totals.',
+  form: 'Change the name on the form in Pages. Look for your answer in the Form section of Source.',
+  own: 'Edit the text in Source. Select Download .pmd to save a copy with your changes.',
 };
 const hint = document.querySelector('.hint');
 
@@ -368,13 +387,14 @@ hint.textContent = hints.article;
 // The open document in other styles. Each is a few rules at the end of the
 // style section, where they win over the rules before them. The comment
 // after a rule finds it again.
+const kinds = { columns: ['body { column-count: 2; column-gap: 8mm; }', 'h1, h2, table { column-span: all; }'] };
 const looks = [
-  [],
-  ['@page { size: A5; margin: 14mm; }'],
-  ['body { font-size: 14pt; line-height: 1.6; }'],
-  ['@page { margin: 38mm; }', 'body { text-align: justify; text-indent: 1.5em; line-height: 1.9; }'],
-  ['h1, h2, h3 { color: #1b4f8f; }', 'h1 { border-bottom: 2pt solid #1b4f8f; }'],
-  ['body { column-count: 2; column-gap: 8mm; }', 'h1, h2, table { column-span: all; }'],
+  { name: 'Original style', rules: [] },
+  { name: 'A5 paper', rules: ['@page { size: A5; margin: 14mm; }'] },
+  { name: '14-point text', rules: ['body { font-size: 14pt; line-height: 1.6; }'] },
+  { name: 'Wide margins and justified text', rules: ['@page { margin: 38mm; }', 'body { text-align: justify; text-indent: 1.5em; line-height: 1.9; }'] },
+  { name: 'Blue headings', rules: ['h1, h2, h3 { color: #1b4f8f; }', 'h1 { border-bottom: 2pt solid #1b4f8f; }'] },
+  { name: 'Two columns', rules: kinds.columns },
 ];
 const tried = ' /* tried on the page */';
 const plain = (text) => text.replaceAll(/^.*\/\* tried on the page \*\/\n/gm, '');
@@ -393,12 +413,11 @@ function dressed(text, rules) {
 }
 
 const strip = document.querySelector('.looks');
-const sheets = looks.map((rules) => {
+const sheets = looks.map(({ name, rules }) => {
   const button = document.createElement('button');
   button.type = 'button';
-  const said = rules.length ? rules.join(' ') : 'The style as the file has it';
-  button.setAttribute('aria-label', said);
-  button.title = said;
+  button.setAttribute('aria-label', name);
+  button.title = name;
   button.append(Object.assign(new Image(), { alt: '' }));
   button.addEventListener('click', () => {
     view.source = dressed(plain(view.source), rules);
@@ -416,7 +435,7 @@ async function draw() {
   const text = plain(view.source);
   if (text === drawn) return;
   const turn = ++drawing;
-  const files = await Promise.all(looks.map((rules) => open(dressed(text, rules))));
+  const files = await Promise.all(looks.map(({ rules }) => open(dressed(text, rules))));
   // A text that is not valid keeps the sheets that it had.
   if (turn !== drawing || !files.every((file) => file.info.valid)) return;
   drawn = text;
@@ -433,7 +452,7 @@ async function draw() {
 // The sheets say which rules the text holds, however they came or went.
 function worn() {
   const text = view.source;
-  const now = looks.findLastIndex((rules) => rules.every((rule) => text.includes(`${rule}${tried}\n`)));
+  const now = looks.findLastIndex(({ rules }) => rules.every((rule) => text.includes(`${rule}${tried}\n`)));
   sheets.forEach((sheet, at) => sheet.setAttribute('aria-pressed', String(at === now)));
 }
 
@@ -455,10 +474,9 @@ view.addEventListener('pmd-edit', () => {
 // an id, a heading or a word of the sample, and it opens the sample in the
 // viewer, with the part of the text that makes it in view.
 const pieces = [...document.querySelectorAll('.crop')];
-const kinds = { columns: looks.find((rules) => rules.some((rule) => rule.includes('column-count'))) };
 const said = {
-  style: 'The style section gives the note at the foot of the first page its border, its padding and its background. Change them there, and the page follows.',
-  columns: 'The rules at the end of the style section set the text in two columns. Make it three there, and the pages follow.',
+  style: 'In the note rule under Style, change background-color to #fff4cc for a pale yellow background.',
+  columns: 'To try three columns, change column-count from 2 to 3 at the end of Style.',
 };
 const calm = matchMedia('(prefers-reduced-motion: reduce)').matches;
 const fetched = new Map();
@@ -493,8 +511,7 @@ async function cut(piece) {
   const svg = file.page(page).replace(/viewBox="[^"]*" width="[^"]*" height="[^"]*"/, `viewBox="${box.join(' ')}" width="${box[2]}pt" height="${box[3]}pt"`);
   const image = piece.querySelector('img');
   image.src = URL.createObjectURL(new Blob([svg], { type: 'image/svg+xml' }));
-  const named = look ? `the ${of} in ${look}` : `the ${of}`;
-  piece.querySelector('span').textContent = `Page ${labels[page] ?? page + 1} of ${named}. Open it above.`;
+  piece.querySelector('span').prepend(`Page ${labels[page] ?? page + 1} of the ${of}. `);
   piece.hidden = false;
 }
 
@@ -542,9 +559,9 @@ function inline(nodes = [], form = {}) {
       if (node.type !== 'directive') return inline(node.content, form);
       const value = form[attrs.name];
       if (name === 'field') return `[field ${attrs.name}${value ? `: ${value}` : ''}]`;
-      if (name === 'check') return `[box ${attrs.name}${value === 'yes' ? ', ticked' : ''}]`;
-      if (name === 'choice') return `[choice ${attrs.value}${value === attrs.value ? ', chosen' : ''}]`;
-      if (name === 'page') return `[page of #${attrs.of}]`;
+      if (name === 'check') return `[checkbox ${attrs.name}, ${value === 'yes' ? 'checked' : 'unchecked'}]`;
+      if (name === 'choice') return `[option ${attrs.value}${value === attrs.value ? ', selected' : ''}]`;
+      if (name === 'page') return `[page reference to #${attrs.of}]`;
       return inline(node.content, form);
     })
     .join('');
@@ -560,7 +577,7 @@ function blocks(nodes, depth, form, out) {
       if (node.content.length === 1 && only.type === 'image') said('Picture', only.alt || 'no description');
       else said('Paragraph', inline(node.content, form));
     } else if (node.type === 'list') {
-      said('List', `${node.items.length} items${node.ordered ? ', numbered' : ''}`);
+      said(node.ordered ? 'Numbered list' : 'Bulleted list', `${node.items.length} ${node.items.length === 1 ? 'item' : 'items'}`);
       for (const [first, ...rest] of node.items) {
         const lead = first?.type === 'paragraph';
         out.push(['Item', lead ? inline(first.content, form) : '', depth + 1]);
@@ -590,15 +607,16 @@ function blocks(nodes, depth, form, out) {
 function table(node, columns, depth, form, out) {
   const cell = (content) => (Array.isArray(content) ? inline(content, form) : '');
   const heads = node.head.flatMap((row) => row.cells.map(cell)).filter(Boolean);
-  out.push(['Table', `${node.rows.length} rows. Header cells: ${heads.join(', ')}`, depth]);
+  out.push(['Table', `${node.rows.length} ${node.rows.length === 1 ? 'row' : 'rows'}`, depth]);
+  if (heads.length) out.push(['Headers', heads.join(', '), depth + 1]);
   const named = node.head.at(-1)?.cells.map(cell) ?? [];
   columns.forEach((column, at) => {
-    if (column.attrs?.is) out.push(['Formula', `${named[at] || column.attrs.name} is ${column.attrs.is}`, depth + 1]);
+    if (column.attrs?.is) out.push(['Formula', `${named[at] || column.attrs.name || `Column ${at + 1}`} = ${column.attrs.is}`, depth + 1]);
   });
   for (const row of node.rows) {
     const cells = row.cells.map(cell).filter(Boolean);
-    const formula = row.attrs?.is ? `, worked out as ${row.attrs.is}` : '';
-    out.push(['Row', `${cells.join(' · ')}${formula}`, depth + 1]);
+    out.push(['Row', cells.join(' · '), depth + 1]);
+    if (row.attrs?.is) out.push(['Formula', row.attrs.is, depth + 2]);
   }
 }
 
