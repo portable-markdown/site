@@ -126,7 +126,8 @@ h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 
 .crop:hover span { color: var(--paper); text-decoration: underline; text-underline-offset: 0.18em; }
 
 .embed { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 6fr); gap: 2rem clamp(1.5rem, 4vw, 4rem); align-items: start; }
-.embed pre {
+.paper pre {
+  max-width: 62rem;
   margin: 0 0 1.25rem;
   padding: 1rem 1.15rem;
   overflow: auto;
@@ -151,6 +152,18 @@ h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 
 .reads dt:first-of-type, .reads dd:first-of-type { border-top: 0; }
 .reads dt { padding-left: calc(var(--depth, 0) * 1.1rem); padding-right: 1rem; color: var(--field); }
 .reads dd { overflow-wrap: anywhere; }
+.outs { display: flex; flex-wrap: wrap; gap: 0.6rem; }
+.outs button {
+  font: inherit;
+  color: var(--field);
+  background: none;
+  border: 1px solid var(--field);
+  border-radius: 2px;
+  padding: 0.25rem 0.9rem;
+  cursor: pointer;
+}
+.outs button:hover { background: var(--field); color: var(--paper); }
+.outs button:disabled { opacity: 0.45; cursor: default; background: none; color: var(--field); }
 
 .foot { padding: 2rem var(--edge) 2.5rem; color: var(--pale); font-size: 1rem; }
 .foot p { margin: 0; max-width: 70ch; }
@@ -252,8 +265,6 @@ if (typeof WebAssembly !== 'object') document.documentElement.classList.add('bar
           <button type="button" class="crop" data-of="form" data-at="About you" data-tall="330" data-reveal="form" hidden><img alt=""><span></span></button></dd>
         <dt>Comments</dt>
         <dd>Notes, replies and highlights are a layer over the document, in their own section. Adding one changes no line and no page.</dd>
-        <dt>PDF</dt>
-        <dd>The same pages can be written as a PDF, tagged for screen readers, with the outline, links, form fields and notes.</dd>
         <dt>Signatures</dt>
         <dd>A place for them is reserved in the file. How they work is not specified yet.</dd>
       </dl>
@@ -266,6 +277,24 @@ if (typeof WebAssembly !== 'object') document.documentElement.classList.add('bar
       <div class="reads" role="region" aria-label="The document open above, as a program reads it" tabindex="0" data-live></div>
       <p>The layout ties each word, picture, form field and link on a page to the part of the body it comes from, and marks where a passage in another language starts and ends. A PDF exported from the file is tagged from the body, in the same order and with the language of each passage, and its page numbers and running headers are marked as not being part of the text.</p>
       <p>In the viewer, the text over each page can be selected, searched and read aloud, links can be reached with the keyboard, and form fields are real controls.</p>
+    </section>
+
+    <section aria-labelledby="out">
+      <h2 id="out">PDF, SVG and JSON</h2>
+      <p data-live>The document open above can be exported in three forms, made in your browser from the file, which stays the source:</p>
+      <p class="outs" data-live>
+        <button type="button" data-out="pdf">A tagged PDF</button>
+        <button type="button" data-out="svg">Its first page as SVG</button>
+        <button type="button" data-out="json">Its structure as JSON</button>
+      </p>
+      <p>The reference implementation is a command, <code>pmd</code>, written in Rust, which checks a file and exports it as a PDF, as SVG pages or as JSON. It has no release yet, so it is built from its repository:</p>
+      <pre><code>git clone --recurse-submodules https://github.com/portable-markdown/pmd-rs
+cd pmd-rs
+cargo run --release -p pmd-cli -- check spec/samples/report.pmd
+cargo run --release -p pmd-cli -- pdf spec/samples/report.pmd report.pdf
+cargo run --release -p pmd-cli -- svg spec/samples/report.pmd pages
+cargo run --release -p pmd-cli -- json spec/samples/report.pmd</code></pre>
+      <p>It also works the formulas of the tables out again (<code>recalc</code>), fills in form fields (<code>fill</code>), and writes the layout into the file (<code>record</code>).</p>
     </section>
 
     <section aria-labelledby="embed">
@@ -482,6 +511,7 @@ if (typeof WebAssembly === 'object') near.observe(document.querySelector('.parts
 // The open document as a program reads it, from the structure that the
 // module gives of its meta, body, form and comments, with no layout.
 const reads = document.querySelector('.reads');
+const outs = [...document.querySelectorAll('[data-out]')];
 const short = (said, most = 180) => (said.length > most ? `${said.slice(0, most - 1).trimEnd()}…` : said);
 const capital = (word) => word.charAt(0).toUpperCase() + word.slice(1);
 
@@ -568,6 +598,7 @@ async function reading() {
     return;
   }
   if (source !== view.source) return;
+  for (const button of outs) button.disabled = !file.info.valid;
   const meta = (key) => doc.meta.find(([name]) => name === key)?.[1];
   const form = Object.fromEntries(doc.form ?? []);
   const out = [];
@@ -596,6 +627,25 @@ view.addEventListener('pmd-edit', () => {
   clearTimeout(rereading);
   rereading = setTimeout(reading, 400);
 });
+
+// The open document, taken out of the page as a PDF, a page in SVG, or its
+// structure in JSON, made here by the module.
+function give(content, type, name) {
+  const url = URL.createObjectURL(new Blob([content], { type }));
+  const link = Object.assign(document.createElement('a'), { href: url, download: name });
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url), 10_000);
+}
+for (const button of outs) {
+  button.addEventListener('click', async () => {
+    const file = await open(view.source);
+    if (!file.info.valid) return;
+    const name = (view.getAttribute('src') ?? 'document.pmd').split('/').pop().replace(/\.pmd$/, '');
+    if (button.dataset.out === 'pdf') give(file.pdf(), 'application/pdf', `${name}.pdf`);
+    if (button.dataset.out === 'svg') give(file.page(0), 'image/svg+xml', `${name}-page-1.svg`);
+    if (button.dataset.out === 'json') give(JSON.stringify(file.json(), null, 2), 'application/json', `${name}.json`);
+  });
+}
 
 async function read(file) {
   if (!file) return;

@@ -131,6 +131,33 @@ export async function page() {
     expect(await says('[field full-name: Ada Lovelace]'), 'the reading of the form does not give the answer of a field');
   });
 
+  await step('the open document is exported as a PDF, a page in SVG and JSON', async () => {
+    const given = [];
+    const click = HTMLAnchorElement.prototype.click;
+    HTMLAnchorElement.prototype.click = function () {
+      if (this.download) given.push({ name: this.download, url: this.href });
+      else click.call(this);
+    };
+    try {
+      await choose('report');
+      for (const out of ['pdf', 'svg', 'json']) {
+        const button = document.querySelector(`[data-out="${out}"]`);
+        expect(!button.disabled, `the ${out} button is turned off`);
+        button.click();
+        const late = Date.now() + 8000;
+        while (given.length < ['pdf', 'svg', 'json'].indexOf(out) + 1 && Date.now() < late) await wait(100);
+      }
+      same(given.map((file) => file.name).join(' '), 'report.pdf report-page-1.svg report.json', 'the names of the files given');
+      const [pdf, svg, json] = await Promise.all(given.map((file) => fetch(file.url).then((answer) => answer.text())));
+      expect(pdf.startsWith('%PDF-'), `the PDF starts with ${JSON.stringify(pdf.slice(0, 8))}`);
+      expect(svg.startsWith('<svg'), `the SVG starts with ${JSON.stringify(svg.slice(0, 8))}`);
+      const structure = JSON.parse(json);
+      expect(Array.isArray(structure.body) && structure.body.length > 0, 'the JSON has no body');
+    } finally {
+      HTMLAnchorElement.prototype.click = click;
+    }
+  });
+
   await step('no script failed', async () => {
     await wait(300);
     expect(errors.length === 0, errors.join('; '));
