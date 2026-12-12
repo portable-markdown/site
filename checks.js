@@ -108,6 +108,29 @@ export async function page() {
     same(strip.querySelectorAll('button')[5].getAttribute('aria-pressed'), 'true', 'the state of the style in columns');
   });
 
+  await step('the open document is shown as a program reads it', async () => {
+    const reads = document.querySelector('.reads');
+    /** Waits for the reading to say something, for up to five seconds. */
+    const says = async (text) => {
+      const late = Date.now() + 5000;
+      while (!reads.textContent.includes(text) && Date.now() < late) await wait(100);
+      return reads.textContent.includes(text);
+    };
+    await choose('report');
+    for (const text of ['Heading 1', 'Q3 2026 revenue report', 'Picture', 'Bar chart of Q3 revenue by region', 'Reply', 'Highlight']) {
+      expect(await says(text), `the reading of the report does not say "${text}"`);
+    }
+    const before = view.source;
+    view.source = before.replace('# Q3 2026 revenue report', '# Q4 2026 revenue report');
+    await next('pmd-edit');
+    expect(await says('Q4 2026 revenue report'), 'the reading does not follow a change to the text');
+    view.source = before;
+    await next('pmd-edit');
+    expect(await says('Q3 2026 revenue report'), 'the reading does not follow the text put back');
+    await choose('form');
+    expect(await says('[field full-name: Ada Lovelace]'), 'the reading of the form does not give the answer of a field');
+  });
+
   await step('no script failed', async () => {
     await wait(300);
     expect(errors.length === 0, errors.join('; '));

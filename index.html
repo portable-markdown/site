@@ -136,6 +136,22 @@ h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 
 }
 .embed pmd-view { height: 34rem; }
 
+/* The open document as a program reads it: what each part is, and what it says. */
+.reads {
+  max-width: 62rem;
+  max-height: 30rem;
+  margin: 0 0 1.5rem;
+  overflow: auto;
+  border-top: 2px solid var(--ink);
+  border-bottom: 2px solid var(--ink);
+  font-size: 1rem;
+}
+.reads dl { margin: 0; display: grid; grid-template-columns: 11rem minmax(0, 1fr); }
+.reads dt, .reads dd { margin: 0; padding: 0.4rem 0; border-top: 1px solid var(--pale); }
+.reads dt:first-of-type, .reads dd:first-of-type { border-top: 0; }
+.reads dt { padding-left: calc(var(--depth, 0) * 1.1rem); padding-right: 1rem; color: var(--field); }
+.reads dd { overflow-wrap: anywhere; }
+
 .foot { padding: 2rem var(--edge) 2.5rem; color: var(--pale); font-size: 1rem; }
 .foot p { margin: 0; max-width: 70ch; }
 
@@ -149,6 +165,8 @@ h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 
   .parts dt { padding-bottom: 0; }
   .parts dd { border-top: 0; padding-top: 0.2rem; }
   .embed { grid-template-columns: minmax(0, 1fr); }
+  .reads dl { grid-template-columns: 6.5rem minmax(0, 1fr); }
+  .reads dt { padding-left: calc(var(--depth, 0) * 0.6rem); padding-right: 0.6rem; }
 }
 
 /* Without JavaScript or WebAssembly the pages cannot be laid out. Then the
@@ -239,6 +257,15 @@ if (typeof WebAssembly !== 'object') document.documentElement.classList.add('bar
         <dt>Signatures</dt>
         <dd>A place for them is reserved in the file. How they work is not specified yet.</dd>
       </dl>
+    </section>
+
+    <section aria-labelledby="reads">
+      <h2 id="reads">What a program reads</h2>
+      <p>The body is the document in the order it is read: its headings with their levels, its lists and tables, the description of each picture, its form fields and its links. A screen reader, a search index or a program that fills in forms takes them from there.</p>
+      <p data-live>Here is the document open above, as a program reads it from the body alone. Change its text, and this follows.</p>
+      <div class="reads" role="region" aria-label="The document open above, as a program reads it" tabindex="0" data-live></div>
+      <p>The layout ties each word, picture, form field and link on a page to the part of the body it comes from, and marks where a passage in another language starts and ends. A PDF exported from the file is tagged from the body, in the same order and with the language of each passage, and its page numbers and running headers are marked as not being part of the text.</p>
+      <p>In the viewer, the text over each page can be selected, searched and read aloud, links can be reached with the keyboard, and form fields are real controls.</p>
     </section>
 
     <section aria-labelledby="embed">
@@ -451,6 +478,124 @@ const near = new IntersectionObserver(
   { rootMargin: '100% 0px' },
 );
 if (typeof WebAssembly === 'object') near.observe(document.querySelector('.parts'));
+
+// The open document as a program reads it, from the structure that the
+// module gives of its meta, body, form and comments, with no layout.
+const reads = document.querySelector('.reads');
+const short = (said, most = 180) => (said.length > most ? `${said.slice(0, most - 1).trimEnd()}…` : said);
+const capital = (word) => word.charAt(0).toUpperCase() + word.slice(1);
+
+/** The text of inline content, with fields, pictures and page references named. */
+function inline(nodes = [], form = {}) {
+  return nodes
+    .map((node) => {
+      const { name, attrs = {} } = node;
+      if (node.type === 'text' || node.type === 'code') return node.text;
+      if (node.type === 'softbreak' || node.type === 'hardbreak') return ' ';
+      if (node.type === 'image') return `[picture: ${node.alt || 'no description'}]`;
+      if (node.type !== 'directive') return inline(node.content, form);
+      const value = form[attrs.name];
+      if (name === 'field') return `[field ${attrs.name}${value ? `: ${value}` : ''}]`;
+      if (name === 'check') return `[box ${attrs.name}${value === 'yes' ? ', ticked' : ''}]`;
+      if (name === 'choice') return `[choice ${attrs.value}${value === attrs.value ? ', chosen' : ''}]`;
+      if (name === 'page') return `[page of #${attrs.of}]`;
+      return inline(node.content, form);
+    })
+    .join('');
+}
+
+/** What each block is and says, as [what, said, depth], in the order of the body. */
+function blocks(nodes, depth, form, out) {
+  for (const node of nodes) {
+    const said = (what, text = '') => out.push([what, text, depth]);
+    if (node.type === 'heading') said(`Heading ${node.level}`, inline(node.content, form));
+    else if (node.type === 'paragraph') {
+      const [only] = node.content;
+      if (node.content.length === 1 && only.type === 'image') said('Picture', only.alt || 'no description');
+      else said('Paragraph', inline(node.content, form));
+    } else if (node.type === 'list') {
+      said('List', `${node.items.length} items${node.ordered ? ', numbered' : ''}`);
+      for (const [first, ...rest] of node.items) {
+        const lead = first?.type === 'paragraph';
+        out.push(['Item', lead ? inline(first.content, form) : '', depth + 1]);
+        blocks(lead ? rest : [first, ...rest].filter(Boolean), depth + 2, form, out);
+      }
+    } else if (node.type === 'table') table(node, [], depth, form, out);
+    else if (node.type === 'quote') {
+      said('Quote');
+      blocks(node.children, depth + 1, form, out);
+    } else if (node.type === 'code') {
+      const lines = node.text.split('\n');
+      said(node.info ? `Code, ${node.info}` : 'Code', `${lines[0]}${lines.length > 1 ? ` (${lines.length} lines)` : ''}`);
+    } else if (node.type === 'directive' && node.name === 'table') {
+      const columns = node.children.filter((child) => child.name === 'column');
+      const caption = node.children.find((child) => child.type === 'paragraph');
+      const grid = node.children.find((child) => child.type === 'table');
+      if (grid) table(grid, columns, depth, form, out);
+      if (caption) out.push(['Caption', inline(caption.content, form), depth + 1]);
+    } else if (node.type === 'directive' && node.children?.length) {
+      said(capital(node.name));
+      blocks(node.children, depth + 1, form, out);
+    }
+  }
+}
+
+/** A table: its header cells, its formulas, and its rows. A cell joined to the one before or above it is an object, not content. */
+function table(node, columns, depth, form, out) {
+  const cell = (content) => (Array.isArray(content) ? inline(content, form) : '');
+  const heads = node.head.flatMap((row) => row.cells.map(cell)).filter(Boolean);
+  out.push(['Table', `${node.rows.length} rows. Header cells: ${heads.join(', ')}`, depth]);
+  const named = node.head.at(-1)?.cells.map(cell) ?? [];
+  columns.forEach((column, at) => {
+    if (column.attrs?.is) out.push(['Formula', `${named[at] || column.attrs.name} is ${column.attrs.is}`, depth + 1]);
+  });
+  for (const row of node.rows) {
+    const cells = row.cells.map(cell).filter(Boolean);
+    const formula = row.attrs?.is ? `, worked out as ${row.attrs.is}` : '';
+    out.push(['Row', `${cells.join(' · ')}${formula}`, depth + 1]);
+  }
+}
+
+/** Shows what a program reads in the open document. */
+async function reading() {
+  const source = view.source;
+  let file;
+  let doc;
+  try {
+    file = await open(source);
+    doc = file.json();
+  } catch {
+    return;
+  }
+  if (source !== view.source) return;
+  const meta = (key) => doc.meta.find(([name]) => name === key)?.[1];
+  const form = Object.fromEntries(doc.form ?? []);
+  const out = [];
+  if (meta('title')) out.push(['Title', meta('title'), 0]);
+  if (meta('lang')) out.push(['Language', meta('lang'), 0]);
+  blocks(doc.body, 0, form, out);
+  for (const comment of doc.comments ?? []) {
+    const { by, quote, re } = comment.attrs ?? {};
+    const said = comment.children.map((child) => inline(child.content, form)).join(' ');
+    const what = re ? 'Reply' : said ? 'Comment' : 'Highlight';
+    out.push([what, `${by}${quote ? `, on “${quote}”` : ''}${said ? `: ${said}` : ''}`, re ? 1 : 0]);
+  }
+  const list = document.createElement('dl');
+  for (const [what, said, depth] of out) {
+    const term = Object.assign(document.createElement('dt'), { textContent: what });
+    const text = Object.assign(document.createElement('dd'), { textContent: short(said) });
+    term.style.setProperty('--depth', depth);
+    list.append(term, text);
+  }
+  reads.replaceChildren(list);
+}
+
+let rereading;
+view.addEventListener('pmd-open', reading);
+view.addEventListener('pmd-edit', () => {
+  clearTimeout(rereading);
+  rereading = setTimeout(reading, 400);
+});
 
 async function read(file) {
   if (!file) return;
