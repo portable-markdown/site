@@ -131,7 +131,20 @@ h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 
   .parts dd { border-top: 0; padding-top: 0.2rem; }
   .embed { grid-template-columns: minmax(0, 1fr); }
 }
+
+/* Without JavaScript or WebAssembly the pages cannot be laid out. Then the
+   parts marked data-live are hidden, and the note marked data-bare offers the
+   files as text: the script below marks the page as bare where WebAssembly is
+   missing, and the noscript does the same where JavaScript is. */
+[data-bare] { display: none; }
+.bare [data-bare] { display: block; }
+.after[data-bare] { color: var(--paper); font-size: inherit; }
+.bare [data-live], .bare pmd-view { display: none; }
 </style>
+<noscript><style>[data-bare] { display: block; } [data-live], pmd-view { display: none; }</style></noscript>
+<script>
+if (typeof WebAssembly !== 'object') document.documentElement.classList.add('bare');
+</script>
 <script type="module" src="pmd-view.js"></script>
 </head>
 <body>
@@ -150,7 +163,7 @@ h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 
     <p>A .pmd file is Markdown with its style, fonts and pictures in the same file. Any editor opens it. The rules that turn it into pages are part of the format, so it breaks into the same lines and pages on every machine.</p>
   </div>
 
-  <div class="controls">
+  <div class="controls" data-live>
   <div>
   <div class="pick" role="group" aria-label="Choose a document">
     <span>Read a sample:</span>
@@ -167,9 +180,9 @@ h2 { margin: 0 0 1.5rem; font-size: clamp(1.75rem, 3.2vw, 2.5rem); line-height: 
   </div>
 
   <pmd-view class="live" panes="source pages" editable src="samples/article.pmd"></pmd-view>
-  <noscript><p class="after">The samples need JavaScript and WebAssembly to be laid out in your browser.</p></noscript>
+  <p class="after" data-bare>The pages cannot be laid out in this browser, which needs JavaScript and WebAssembly for it. The files are text all the same: read the <a href="samples/article.pmd">article</a>, the <a href="samples/report.pmd">report</a>, the <a href="samples/invoice.pmd">invoice</a> or the <a href="samples/form.pmd">form</a> as it is on disk.</p>
 
-  <p class="after">The dark pane is the file as it is on disk. The white sheets are its pages, laid out in your browser by the reference implementation. Change the text and the pages follow. Download .pmd gives you the file with your changes. You can also drop a .pmd file on this page. It is read on your machine and sent nowhere.</p>
+  <p class="after" data-live>The dark pane is the file as it is on disk. The white sheets are its pages, laid out in your browser by the reference implementation. Change the text and the pages follow. Download .pmd gives you the file with your changes. You can also drop a .pmd file on this page. It is read on your machine and sent nowhere.</p>
 
   <div class="paper">
     <section aria-labelledby="parts">
