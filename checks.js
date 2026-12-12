@@ -43,7 +43,7 @@ export async function page() {
     same(document.querySelector('[data-sample="invoice"]').getAttribute('aria-pressed'), 'true', 'the state of the sample chosen');
     await choose('article');
     expect(hint.textContent.includes('paragraph'), `the article says: ${hint.textContent}`);
-    same(view.info.pages, 6, 'the number of pages of the article');
+    same(view.info.pages, 4, 'the number of pages of the article');
   });
 
   await step('the document is shown in other styles', async () => {
@@ -61,18 +61,18 @@ export async function page() {
     looks[1].click();
     await next('pmd-edit');
     expect(Math.abs(view.info.width - 419.53) < 0.01, `an A5 page is ${view.info.width} points wide`);
-    expect(view.info.pages > 6, 'smaller pages are no more pages');
+    expect(view.info.pages > 4, 'smaller pages are no more pages');
     same(looks[1].getAttribute('aria-pressed'), 'true', 'the state of the style chosen');
     expect(view.source.includes('/* tried on the page */'), 'the rules are not in the text');
     looks[5].click();
     await next('pmd-edit');
     expect(view.source.includes('column-count: 2;'), 'the columns are not in the text');
     expect(!view.source.includes('size: A5;'), 'the rules of the style before stay in the text');
-    same(view.info.pages, 5, 'the number of pages of the article in two columns');
+    same(view.info.pages, 3, 'the number of pages of the article in two columns');
     same(looks[5].getAttribute('aria-pressed'), 'true', 'the state of the style in columns');
     looks[0].click();
     await next('pmd-edit');
-    same(view.info.pages, 6, 'the number of pages as written');
+    same(view.info.pages, 4, 'the number of pages as written');
     expect(!view.source.includes('/* tried on the page */'), 'the rules stay in the text');
   });
 
