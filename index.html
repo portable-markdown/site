@@ -313,7 +313,7 @@ cargo run --release -p pmd-cli -- pdf spec/samples/report.pmd report.pdf
 cargo run --release -p pmd-cli -- svg spec/samples/report.pmd pages
 cargo run --release -p pmd-cli -- json spec/samples/report.pmd</code></pre>
       <p>Use <code>compile</code> to convert Markdown to PMD, <code>recalc</code> to update table totals, <code>fill</code> to complete forms and <code>record</code> to save the page layout in the file.</p>
-      <p>If a file includes a recorded layout, the viewer displays it as supplied. Run <code>pmd check</code> to recalculate the layout from the source and verify that the two match byte for byte.</p>
+      <p>If a file includes a recorded layout, the viewer and the <code>pdf</code> and <code>svg</code> commands recalculate the layout from the source and compare the two byte for byte before they use it, as <code>pmd check</code> does. If they differ, the viewer dims the recorded pages and offers to record them again, and no PDF or SVG is exported.</p>
     </section>
 
     <section aria-labelledby="embed">
@@ -632,7 +632,8 @@ async function reading() {
     return;
   }
   if (source !== view.source) return;
-  for (const button of outs) button.disabled = !file.info.valid;
+  // Pages that are not the pages of the document are not handed out.
+  for (const button of outs) button.disabled = !file.info.valid || (file.info.stale && button.dataset.out !== 'json');
   const meta = (key) => doc.meta.find(([name]) => name === key)?.[1];
   const form = Object.fromEntries(doc.form ?? []);
   const out = [];
@@ -673,7 +674,7 @@ function give(content, type, name) {
 for (const button of outs) {
   button.addEventListener('click', async () => {
     const file = await open(view.source);
-    if (!file.info.valid) return;
+    if (!file.info.valid || (file.info.stale && button.dataset.out !== 'json')) return;
     const name = (view.getAttribute('src') ?? 'document.pmd').split('/').pop().replace(/\.pmd$/, '');
     if (button.dataset.out === 'pdf') give(file.pdf(), 'application/pdf', `${name}.pdf`);
     if (button.dataset.out === 'svg') give(file.page(0), 'image/svg+xml', `${name}-page-1.svg`);

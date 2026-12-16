@@ -158,6 +158,27 @@ export async function page() {
     }
   });
 
+  await step('pages that are not the pages of the document are not exported', async () => {
+    await choose('form');
+    const { open } = await import(new URL('pmd.js', document.baseURI).href);
+    const recorded = (await open(view.source)).recorded();
+    const off = () => ['pdf', 'svg', 'json'].map((out) => (document.querySelector(`[data-out="${out}"]`).disabled ? 1 : 0)).join('');
+    const load = async (text) => {
+      const opened = next('pmd-open');
+      await view.load(text, 'form.pmd');
+      await opened;
+    };
+    await load(recorded);
+    same(off(), '000', 'the buttons that are off for a file with its own layout');
+    // An answer is changed by hand, and the layout section is left as it was.
+    await load(recorded.replace('\nfull-name: Ada Lovelace\n', '\nfull-name: Grace Hopper\n'));
+    same(off(), '110', 'the buttons that are off for a file with a stale layout');
+    const fault = view.shadowRoot.querySelector('.fault');
+    expect(!fault.hidden && fault.textContent.includes('Record again'), 'the viewer does not offer to record the layout again');
+    await choose('article');
+    same(off(), '000', 'the buttons that are off for the article');
+  });
+
   await step('no script failed', async () => {
     await wait(300);
     expect(errors.length === 0, errors.join('; '));
