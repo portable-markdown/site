@@ -7,7 +7,7 @@ The page for [portablemarkdown.com](https://portablemarkdown.com). It says what 
 The viewer is in the `pmd-web` directory, which is the [`pmd-web`](https://github.com/portable-markdown/pmd-web) repository as a submodule. Inside it is the implementation, and inside that the specification with its samples. The page needs all three, so clone with them:
 
 ```
-git clone --recurse-submodules git@github.com:portable-markdown/site.git
+git clone --recurse-submodules https://github.com/portable-markdown/site.git
 ```
 
 In a clone without them, run `git submodule update --init --recursive`.
