@@ -7,6 +7,9 @@
     "build": "pmd-web/build.sh",
     "serve": "bun serve.js",
     "site": "pmd-web/build.sh && bun site.js",
-    "browsers": "bun browsers.js"
+    "browsers": "bun browsers.js",
+    "format": "bun fmt",
+    "format:check": "bun fmt --check",
+    "check": "bun run format:check"
   }
 }
