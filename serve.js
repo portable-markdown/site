@@ -3,6 +3,8 @@
 //
 //   bun run serve
 
-import { serve } from './pmd-web/serve.js';
+import { serve } from "./pmd-web/serve.js";
 
-console.log(`The page is at http://localhost:${serve(undefined, import.meta.dir).port}/`);
+console.log(
+  `The page is at http://localhost:${serve(undefined, import.meta.dir).port}/`,
+);
