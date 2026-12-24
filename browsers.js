@@ -12,12 +12,9 @@ import { serve } from "./pmd-web/serve.js";
 import { page } from "./checks.js";
 
 const server = serve(0, import.meta.dir);
-const failures = await across(
-  `http://localhost:${server.port}/`,
-  async (call, view) => [
-    ...(await viewer(call, view)),
-    ...JSON.parse(await call(page)),
-  ],
-);
+const failures = await across(`http://localhost:${server.port}/`, async (call, view) => [
+  ...(await viewer(call, view)),
+  ...JSON.parse(await call(page)),
+]);
 server.stop(true);
 process.exit(failures ? 1 : 0);

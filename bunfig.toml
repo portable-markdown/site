@@ -5,15 +5,10 @@ minimumReleaseAge = 604800 # seconds
 exact = true
 
 [fmt]
+printWidth = 100
 # pmd-web/: a repository of its own.
 # *.html, *.md, wrangler.jsonc: laid out by hand. Between the tags of a page,
 # white space can also change what is shown.
 # .claude/: the settings of a tool, which bun fmt sees even where a global
 # ignore file of git lists them.
-ignorePatterns = [
-  "pmd-web/**",
-  "**/*.html",
-  "**/*.md",
-  "wrangler.jsonc",
-  ".claude/**",
-]
+ignorePatterns = ["pmd-web/**", "**/*.html", "**/*.md", "wrangler.jsonc", ".claude/**"]
