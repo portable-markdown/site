@@ -308,10 +308,10 @@ if (typeof WebAssembly !== 'object') document.documentElement.classList.add('bar
       <p>The <a href="https://github.com/portable-markdown/pmd-rs">Rust reference implementation</a> includes the <code>pmd</code> command. With Git and Rust installed, run these commands to check the sample report, create a PDF, save each page as an SVG and print the document structure as JSON.</p>
       <pre><code>git clone --recurse-submodules https://github.com/portable-markdown/pmd-rs
 cd pmd-rs
-cargo run --release -p pmd-cli -- check spec/samples/report.pmd
-cargo run --release -p pmd-cli -- pdf spec/samples/report.pmd report.pdf
-cargo run --release -p pmd-cli -- svg spec/samples/report.pmd pages
-cargo run --release -p pmd-cli -- json spec/samples/report.pmd</code></pre>
+cargo run --release -p portable-markdown -- check spec/samples/report.pmd
+cargo run --release -p portable-markdown -- pdf spec/samples/report.pmd report.pdf
+cargo run --release -p portable-markdown -- svg spec/samples/report.pmd pages
+cargo run --release -p portable-markdown -- json spec/samples/report.pmd</code></pre>
       <p>Use <code>compile</code> to convert Markdown to PMD, <code>recalc</code> to update table totals, <code>fill</code> to complete forms and <code>record</code> to save the page layout in the file.</p>
       <p>If a file includes a recorded layout, the viewer and the <code>pdf</code> and <code>svg</code> commands recalculate the layout from the source and compare the two byte for byte before they use it, as <code>pmd check</code> does. If they differ, the viewer dims the recorded pages and offers to record them again, and no PDF or SVG is exported.</p>
     </section>
